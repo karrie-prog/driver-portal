@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Outriders Driver Portal — LineHaul Station</title>
+<style>
+:root{
+  --asphalt:#14161A;
+  --slate:#2B3038;
+  --slate2:#232830;
+  --orange:#E87722;
+  --copper:#B26A3B;
+  --concrete:#E9E6E0;
+  --white:#FFFFFF;
+  --muted:#9AA0A8;
+  --border:#3a4049;
+  --display:'Arial Black',Arial,sans-serif;
+  --body:Verdana,Geneva,Tahoma,sans-serif;
+  --mono:'Courier New',Courier,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--asphalt);color:var(--concrete);font-family:var(--body);font-size:14px;line-height:1.6;min-height:100vh}
+
+/* ── Screen switching ── */
+.screen{display:none;min-height:100vh;flex-direction:column}
+.screen.active{display:flex}
+
+/* ── Nav ── */
+nav{background:var(--slate2);border-bottom:1px solid var(--border);padding:0 32px;display:flex;align-items:center;justify-content:space-between;height:56px;flex:none}
+.nav-brand{display:flex;align-items:center;gap:12px;cursor:pointer}
+.nav-wordmark{font-family:var(--display);font-size:14px;letter-spacing:1px;text-transform:uppercase;color:var(--white)}
+.nav-wordmark span{color:var(--orange)}
+.nav-right{display:flex;align-items:center;gap:16px}
+.nav-member{font-family:var(--mono);font-size:11px;letter-spacing:2px;color:var(--muted)}
+.nav-member strong{color:var(--orange)}
+.nav-links{display:flex;gap:4px}
+.nav-link{font-family:var(--display);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);padding:6px 12px;border-radius:5px;cursor:pointer;border:none;background:none}
+.nav-link:hover{color:var(--white);background:var(--slate)}
+.nav-link.active{color:var(--orange);background:var(--slate)}
+
+/* ── Layout ── */
+.page-body{flex:1;padding:40px 32px;max-width:1060px;margin:0 auto;width:100%}
+.page-title{font-family:var(--display);font-size:26px;text-transform:uppercase;color:var(--white);letter-spacing:1px;margin-bottom:4px}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:4px;color:var(--copper);text-transform:uppercase;margin-bottom:6px}
+.card{background:var(--slate);border:1px solid var(--border);border-radius:12px;padding:24px}
+.section-label{font-family:var(--mono);font-size:10px;letter-spacing:3px;color:var(--copper);text-transform:uppercase;margin-bottom:14px}
+
+/* ── Buttons ── */
+.btn{font-family:var(--display);font-size:12px;letter-spacing:1.5px;text-transform:uppercase;padding:12px 24px;border-radius:6px;cursor:pointer;border:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:all .15s}
+.btn-primary{background:var(--orange);color:var(--asphalt)}
+.btn-primary:hover{background:#f08a3e}
+.btn-ghost{background:transparent;color:var(--copper);border:1.5px solid var(--copper)}
+.btn-ghost:hover{color:var(--white);border-color:var(--white)}
+.btn-sm{padding:8px 16px;font-size:11px}
+.btn-block{width:100%}
+
+/* ── Forms ── */
+.field{margin-bottom:18px}
+.field label{font-family:var(--mono);font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:6px}
+.field input,.field select,.field textarea{width:100%;background:var(--asphalt);border:1px solid var(--border);border-radius:6px;padding:11px 14px;color:var(--concrete);font-family:var(--body);font-size:14px;outline:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--orange)}
+.field textarea{resize:vertical;min-height:70px}
+
+/* ── Chips ── */
+.chip{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:10px;letter-spacing:2px;border-radius:999px;padding:4px 12px;border:1.5px solid;white-space:nowrap}
+.chip .dot{width:7px;height:7px;transform:rotate(45deg);flex:none}
+.c-out{color:var(--copper);border-color:var(--copper)}.c-out .dot{background:var(--copper)}
+.c-ten{color:var(--orange);border-color:var(--orange)}.c-ten .dot{background:var(--orange)}
+.c-fnd{color:var(--white);border-color:var(--white)}.c-fnd .dot{background:var(--white)}
+
+/* ── Divider ── */
+.divider{height:1px;background:var(--border);margin:22px 0}
+
+/* ── Data rows ── */
+.data-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);font-family:var(--mono);font-size:12px;letter-spacing:1px}
+.data-row:last-child{border-bottom:none}
+.data-row .dk{color:var(--muted)}
+.data-row .dv{color:var(--concrete)}
+.data-row .dv.orange{color:var(--orange)}
+
+
+/* ══════════════════════════
+   LOGIN
+══════════════════════════ */
+#screen-login{background:var(--asphalt);justify-content:center;align-items:center;position:relative;overflow:hidden}
+#screen-login::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 50% at 50% 0%,rgba(232,119,34,0.07),transparent);pointer-events:none}
+.login-box{width:100%;max-width:400px;padding:20px}
+.login-logo{display:flex;align-items:center;gap:14px;margin-bottom:36px}
+.login-wordmark{font-family:var(--display);font-size:17px;text-transform:uppercase;letter-spacing:1px;color:var(--white);line-height:1.15}
+.login-wordmark span{color:var(--orange);font-size:12px;letter-spacing:3px;display:block}
+
+.login-footer{text-align:center;font-size:12px;color:var(--muted);margin-top:22px;line-height:1.8}
+.login-footer a{color:var(--orange);cursor:pointer}
+.login-stamp{text-align:center;font-family:var(--mono);font-size:9px;letter-spacing:2px;color:var(--muted);margin-top:32px;line-height:1.8}
+
+
+/* ══════════════════════════
+   DASHBOARD
+══════════════════════════ */
+.dash-grid{display:grid;grid-template-columns:290px 1fr;gap:22px;margin-top:28px}
+@media(max-width:860px){.dash-grid{grid-template-columns:1fr}}
+
+/* Member card */
+.member-card{background:linear-gradient(135deg,#1c2028,#111419);border:1px solid var(--copper);border-radius:14px;padding:24px;position:relative;overflow:hidden;margin-bottom:18px}
+.member-card::after{content:'';position:absolute;top:-50px;right:-50px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(178,106,59,0.12),transparent);pointer-events:none}
+.mc-tier{font-family:var(--mono);font-size:10px;letter-spacing:4px;color:var(--copper);text-transform:uppercase;margin-bottom:3px}
+.mc-no{font-family:var(--mono);font-size:12px;letter-spacing:3px;color:var(--orange);margin-bottom:16px}
+.mc-name{font-family:var(--display);font-size:20px;color:var(--white);text-transform:uppercase;letter-spacing:1px;margin-bottom:3px}
+.mc-home{font-family:var(--mono);font-size:11px;letter-spacing:2px;color:var(--muted)}
+.mc-home strong{color:var(--orange)}
+.mc-progress{margin-top:18px;padding-top:16px;border-top:1px solid rgba(178,106,59,0.3)}
+.mc-progress .pl{font-family:var(--mono);font-size:10px;letter-spacing:2px;color:var(--muted);display:flex;justify-content:space-between;margin-bottom:7px}
+.progress-bar{height:5px;background:var(--asphalt);border-radius:99px;overflow:hidden}
+.progress-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--copper),var(--orange))}
+
+/* Stat tiles */
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+.stat{background:var(--slate2);border:1px solid var(--border);border-radius:10px;padding:16px}
+.stat .sk{font-family:var(--mono);font-size:10px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:6px}
+.stat .sv{font-family:var(--display);font-size:22px;color:var(--white)}
+.stat .sv.orange{color:var(--orange)}
+.stat .sd{font-size:11px;color:var(--muted);margin-top:3px}
+
+/* Action buttons */
+.action-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:18px}
+.action-btn{background:var(--slate2);border:1px solid var(--border);border-radius:10px;padding:18px;cursor:pointer;text-align:left;transition:border-color .15s;width:100%}
+.action-btn:hover{border-color:var(--orange)}
+.action-btn .ai{font-size:20px;margin-bottom:8px;display:block}
+.action-btn .at{font-family:var(--display);font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--white);display:block;margin-bottom:3px}
+.action-btn .ad{font-size:12px;color:var(--muted)}
+
+/* Referral block */
+.ref-link-row{display:flex;align-items:center;justify-content:space-between;background:var(--asphalt);border:1px dashed var(--border);border-radius:8px;padding:11px 14px;margin-top:10px;gap:10px;flex-wrap:wrap}
+.ref-link-text{font-family:var(--mono);font-size:12px;color:var(--concrete)}
+.ref-link-text strong{color:var(--orange)}
+
+/* Founders race progress (no leaderboard) */
+.founders-bar{margin-top:6px}
+.founders-meta{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;letter-spacing:1px;color:var(--muted);margin-bottom:8px}
+.founders-meta .highlight{color:var(--orange)}
+.founders-cta{background:rgba(232,119,34,0.06);border:1px solid rgba(232,119,34,0.25);border-radius:8px;padding:14px;margin-top:14px;font-size:13px;color:var(--muted);line-height:1.6}
+.founders-cta strong{color:var(--white)}
+
+
+/* ══════════════════════════
+   AGREEMENT
+══════════════════════════ */
+.agreement-layout{display:grid;grid-template-columns:1fr 320px;gap:22px;margin-top:28px;align-items:start}
+@media(max-width:860px){.agreement-layout{grid-template-columns:1fr}}
+.doc-scroll{background:var(--slate);border:1px solid var(--border);border-radius:12px;padding:30px;max-height:72vh;overflow-y:auto}
+.doc-scroll::-webkit-scrollbar{width:5px}
+.doc-scroll::-webkit-scrollbar-track{background:var(--asphalt)}
+.doc-scroll::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+.doc-head{border-bottom:2px solid var(--copper);padding-bottom:16px;margin-bottom:22px}
+.doc-head h2{font-family:var(--display);font-size:17px;text-transform:uppercase;color:var(--white);letter-spacing:1px;margin-bottom:4px}
+.doc-head .doc-meta{font-family:var(--mono);font-size:11px;letter-spacing:2px;color:var(--copper)}
+.doc-section{margin-bottom:20px}
+.doc-section h3{font-family:var(--display);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--orange);margin-bottom:8px}
+.doc-section p{font-size:13px;color:var(--muted);line-height:1.75;margin-bottom:8px}
+.doc-section ul{padding-left:18px;font-size:13px;color:var(--muted);line-height:1.85}
+.sign-sticky{position:sticky;top:24px}
+.sig-box{width:100%;height:68px;background:var(--asphalt);border:1px dashed var(--border);border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-family:var(--mono);font-size:11px;letter-spacing:2px;color:var(--muted);transition:border-color .15s}
+.sig-box:hover{border-color:var(--copper)}
+.check-row{display:flex;align-items:flex-start;gap:10px;margin-bottom:12px}
+.check-row input[type=checkbox]{accent-color:var(--orange);width:15px;height:15px;margin-top:2px;flex:none;cursor:pointer}
+.check-row label{font-size:12px;color:var(--muted);line-height:1.55;cursor:pointer}
+
+
+/* ══════════════════════════
+   MEMBER CARD
+══════════════════════════ */
+.card-page{align-items:center;padding:40px 32px;gap:28px}
+.id-card{width:370px;height:230px;background:linear-gradient(135deg,#1c2028 0%,#111419 60%,#191108 100%);border:1px solid var(--copper);border-radius:16px;padding:22px;position:relative;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.55)}
+.id-card::before{content:'';position:absolute;top:-60px;right:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(178,106,59,0.1),transparent);pointer-events:none}
+.id-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--copper),var(--orange),var(--copper))}
+.card-top{display:flex;justify-content:space-between;align-items:flex-start}
+.card-tier .ct{font-family:var(--mono);font-size:9px;letter-spacing:3px;color:var(--copper);text-transform:uppercase}
+.card-tier .cn{font-family:var(--mono);font-size:12px;letter-spacing:3px;color:var(--orange);margin-top:2px}
+.card-name{font-family:var(--display);font-size:20px;text-transform:uppercase;color:var(--white);letter-spacing:1px;margin-top:16px}
+.card-sub{font-family:var(--mono);font-size:10px;letter-spacing:2px;color:var(--muted);margin-top:3px}
+.card-footer{position:absolute;bottom:22px;left:22px;right:22px;display:flex;justify-content:space-between;align-items:flex-end}
+.card-footer .terminal{font-family:var(--mono);font-size:10px;letter-spacing:2px;color:var(--muted);line-height:1.6}
+.card-footer .terminal strong{color:var(--orange);display:block}
+.barcode{display:flex;gap:2px;align-items:flex-end;height:26px}
+.barcode span{display:block;background:rgba(233,230,224,0.35);width:2px}
+.back-card{width:370px;height:230px;background:var(--slate2);border:1px solid var(--border);border-radius:16px;overflow:hidden;position:relative}
+.mag-stripe{width:100%;height:38px;background:rgba(0,0,0,.8)}
+.back-body{padding:16px 22px}
+.ref-block{background:var(--asphalt);border:1px dashed var(--border);border-radius:8px;padding:13px 16px;margin-bottom:14px}
+.ref-block .rk{font-family:var(--mono);font-size:9px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:4px}
+.ref-block .rv{font-family:var(--mono);font-size:15px;letter-spacing:3px;color:var(--orange)}
+.back-fine{font-family:var(--mono);font-size:9px;letter-spacing:1px;color:var(--muted);line-height:1.65}
+.card-actions{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+
+
+/* ══════════════════════════
+   RESERVATIONS
+══════════════════════════ */
+.res-layout{display:grid;grid-template-columns:1fr 320px;gap:22px;margin-top:28px}
+@media(max-width:860px){.res-layout{grid-template-columns:1fr}}
+.service-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:20px}
+.svc{background:var(--slate2);border:2px solid var(--border);border-radius:12px;padding:18px;cursor:pointer;transition:all .15s;position:relative;text-align:left;width:100%}
+.svc:hover,.svc.selected{border-color:var(--orange)}
+.svc.selected::after{content:'✓';position:absolute;top:12px;right:14px;color:var(--orange);font-family:var(--display);font-size:13px}
+.svc .si{font-size:20px;display:block;margin-bottom:8px}
+.svc .st{font-family:var(--display);font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--white);display:block;margin-bottom:3px}
+.svc .sd{font-size:12px;color:var(--muted);display:block}
+.svc .sdur{font-family:var(--mono);font-size:11px;letter-spacing:1px;color:var(--copper);display:block;margin-top:8px}
+.time-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.ts{background:var(--asphalt);border:1px solid var(--border);border-radius:6px;padding:10px;text-align:center;cursor:pointer;font-family:var(--mono);font-size:12px;letter-spacing:1px;color:var(--concrete);transition:all .15s}
+.ts:hover,.ts.sel{border-color:var(--orange);color:var(--orange)}
+.ts.na{opacity:.32;cursor:not-allowed}
+.confirm-panel{background:linear-gradient(135deg,#1c2028,#111419);border:1px solid var(--border);border-radius:12px;padding:22px;position:sticky;top:24px}
+
+/* ── Demo pill nav ── */
+.demo-nav{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--slate2);border:1px solid var(--border);border-radius:999px;padding:7px 10px;display:flex;gap:5px;z-index:100;box-shadow:0 8px 32px rgba(0,0,0,.5)}
+.pill{font-family:var(--mono);font-size:10px;letter-spacing:2px;text-transform:uppercase;padding:6px 14px;border-radius:999px;cursor:pointer;border:none;background:none;color:var(--muted);transition:all .15s}
+.pill:hover{color:var(--white)}
+.pill.active{background:var(--orange);color:var(--asphalt)}
+</style>
+</head>
+<body>
+
+<!-- ── Shared LH mark ── -->
+<svg style="display:none">
+  <defs><g id="lhm">
+    <rect x="0" y="0" width="17" height="142"/><rect x="0" y="0" width="55" height="19"/><rect x="38" y="0" width="17" height="100"/>
+    <rect x="38" y="80" width="83" height="20"/><rect x="0" y="124" width="82" height="18"/>
+    <rect x="103" y="0" width="18" height="59"/><rect x="103" y="80" width="18" height="62"/><rect x="103" y="0" width="57" height="19"/>
+    <rect x="142" y="0" width="18" height="59"/><rect x="142" y="80" width="18" height="62"/><rect x="103" y="124" width="57" height="18"/>
+    <rect x="142" y="39" width="57" height="20"/><rect x="142" y="80" width="57" height="20"/>
+    <rect x="181" y="0" width="18" height="59"/><rect x="181" y="80" width="18" height="62"/>
+    <rect x="181" y="0" width="57" height="19"/><rect x="220" y="0" width="18" height="142"/><rect x="181" y="124" width="57" height="18"/>
+  </g></defs>
+</svg>
+
+
+<!-- ══════════════════════════════════
+     LOGIN
+══════════════════════════════════ -->
+<div id="screen-login" class="screen active">
+  <div class="login-box">
+    <div class="login-logo">
+      <svg viewBox="0 0 258 162" width="50"><use href="#lhm" fill="#E9E6E0"/></svg>
+      <div class="login-wordmark">LineHaul Station<span>Outriders Portal</span></div>
+    </div>
+
+    <div class="field">
+      <label>Email</label>
+      <input type="email" placeholder="driver@email.com">
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <input type="password" placeholder="••••••••">
+    </div>
+
+    <button class="btn btn-primary btn-block" onclick="showScreen('dashboard')">
+      Sign In
+    </button>
+
+    <div class="login-footer">
+      Not a member? <a onclick="alert('Apply flow — connect to GHL membership form')">Apply to Outriders →</a><br>
+      <a onclick="alert('Connect to GHL password reset workflow')">Forgot password?</a>
+    </div>
+
+    <div class="login-stamp">
+      LINEHAUL STATION · SECURE MEMBER PORTAL
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════
+     DASHBOARD
+══════════════════════════════════ -->
+<div id="screen-dashboard" class="screen">
+  <nav>
+    <div class="nav-brand" onclick="showScreen('dashboard')">
+      <svg viewBox="0 0 258 162" width="30"><use href="#lhm" fill="#E9E6E0"/></svg>
+      <span class="nav-wordmark">LineHaul <span>Station</span></span>
+    </div>
+    <div class="nav-right">
+      <div class="nav-links">
+        <button class="nav-link active" onclick="nav(this,'dashboard')">Dashboard</button>
+        <button class="nav-link" onclick="nav(this,'agreement')">Agreement</button>
+        <button class="nav-link" onclick="nav(this,'card')">My Card</button>
+        <button class="nav-link" onclick="nav(this,'reservations')">Reservations</button>
+      </div>
+      <div class="nav-member">OUTRIDER <strong>NO. 04211</strong></div>
+    </div>
+  </nav>
+
+  <div class="page-body">
+    <div class="eyebrow">West Memphis · WM-01</div>
+    <h1 class="page-title">Welcome Back, Callahan</h1>
+
+    <div class="dash-grid">
+
+      <!-- LEFT COLUMN -->
+      <div>
+        <!-- Member card -->
+        <div class="member-card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start">
+            <div>
+              <div class="mc-tier">Outriders Club</div>
+              <div class="mc-no">OUTRIDER NO. 04211</div>
+            </div>
+            <!-- Sheriff star -->
+            <svg viewBox="-50 -50 100 100" width="48" height="48">
+              <polygon points="0,-34 8,-11 32,-11 13,4 20,28 0,14 -20,28 -13,4 -32,-11 -8,-11"
+                fill="none" stroke="#B26A3B" stroke-width="3"/>
+              <circle cx="0" cy="-38.5" r="5" fill="#B26A3B"/>
+              <circle cx="36.7" cy="-11.9" r="5" fill="#B26A3B"/>
+              <circle cx="22.7" cy="31.2" r="5" fill="#B26A3B"/>
+              <circle cx="-22.7" cy="31.2" r="5" fill="#B26A3B"/>
+              <circle cx="-36.7" cy="-11.9" r="5" fill="#B26A3B"/>
+            </svg>
+          </div>
+          <div class="mc-name">J. Callahan</div>
+          <div class="mc-home">HOME · <strong>WM-01</strong> · MEMBER SINCE JUNE 2026</div>
+          <div class="mc-progress">
+            <div class="pl"><span>6 referrals</span><span>10 to Top Ten</span></div>
+            <div class="progress-bar"><div class="progress-fill" style="width:60%"></div></div>
+            <div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center">
+              <span class="chip c-out" style="font-size:9px"><span class="dot"></span>OUTRIDER</span>
+              <span style="font-size:11px;color:var(--muted)">4 refs to Top Ten</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Member info -->
+        <div class="card">
+          <div class="section-label">My Details</div>
+          <div class="data-row"><span class="dk">HOME TERMINAL</span><span class="dv orange">WM-01 · West Memphis</span></div>
+          <div class="data-row"><span class="dk">MEMBER SINCE</span><span class="dv">June 2026</span></div>
+          <div class="data-row"><span class="dk">REFERRAL CODE</span><span class="dv orange">OUT-JC-7741</span></div>
+          <div class="data-row"><span class="dk">REFERRALS</span><span class="dv">6 activated</span></div>
+          <div class="data-row"><span class="dk">TIER</span><span class="dv">Outrider</span></div>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN -->
+      <div style="display:flex;flex-direction:column;gap:18px">
+
+        <!-- Stats -->
+        <div class="stat-grid">
+          <div class="stat">
+            <div class="sk">Referrals</div>
+            <div class="sv orange">6</div>
+            <div class="sd">+2 this month</div>
+          </div>
+          <div class="stat">
+            <div class="sk">Nights Stayed</div>
+            <div class="sv">14</div>
+            <div class="sd">at WM-01</div>
+          </div>
+          <div class="stat">
+            <div class="sk">Founder Race</div>
+            <div class="sv" style="font-size:16px;padding-top:4px">4 to go</div>
+            <div class="sd">153 slots left</div>
+          </div>
+        </div>
+
+        <!-- Quick actions -->
+        <div class="card">
+          <div class="section-label">Quick Actions</div>
+          <div class="action-grid">
+            <button class="action-btn" onclick="nav(document.querySelector('[onclick*=reservations]'),'reservations')">
+              <span class="ai">🅿️</span>
+              <span class="at">Book Parking</span>
+              <span class="ad">Reserve overnight spot</span>
+            </button>
+            <button class="action-btn" onclick="showScreen('reservations')">
+              <span class="ai">🚿</span>
+              <span class="at">Shower Suite</span>
+              <span class="ad">45 min reservation</span>
+            </button>
+            <button class="action-btn" onclick="showScreen('reservations')">
+              <span class="ai">🚛</span>
+              <span class="at">Truck Wash</span>
+              <span class="ad">Schedule ahead</span>
+            </button>
+            <button class="action-btn" onclick="showScreen('card')">
+              <span class="ai">🪪</span>
+              <span class="at">My Card</span>
+              <span class="ad">Download member ID</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Referral link -->
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px">
+            <div class="section-label" style="margin:0">Referral Link</div>
+            <span style="font-family:var(--mono);font-size:10px;letter-spacing:2px;color:var(--copper)">TOP TEN ENGINE</span>
+          </div>
+          <p style="font-size:12px;color:var(--muted);margin-bottom:8px">Share your link. Earn on every driver who activates through you.</p>
+          <div class="ref-link-row">
+            <span class="ref-link-text">lhs.club/<strong>OUT-JC-7741</strong></span>
+            <button class="btn btn-primary btn-sm" onclick="navigator.clipboard?.writeText('lhs.club/OUT-JC-7741');this.textContent='Copied!';setTimeout(()=>this.textContent='Copy',1500)">Copy</button>
+          </div>
+        </div>
+
+        <!-- Founders race — no leaderboard, just progress + CTA -->
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px">
+            <div class="section-label" style="margin:0">Race to 500 — Founders</div>
+            <span style="font-family:var(--mono);font-size:10px;letter-spacing:2px;color:var(--muted)">347 / 500</span>
+          </div>
+          <div class="founders-bar">
+            <div class="founders-meta">
+              <span>Slots claimed</span>
+              <span class="highlight">153 remaining</span>
+            </div>
+            <div class="progress-bar" style="height:8px">
+              <div class="progress-fill" style="width:69.4%"></div>
+            </div>
+          </div>
+          <div class="founders-cta">
+            You need <strong>4 more activated referrals</strong> to claim your permanent Founder number. Once 500 are claimed, the program closes — numbers are never reissued.
+            <div style="margin-top:10px">
+              <button class="btn btn-primary btn-sm" onclick="navigator.clipboard?.writeText('lhs.club/OUT-JC-7741');this.textContent='Link Copied!';setTimeout(()=>this.textContent='Copy My Link',1500)">Copy My Link</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════
+     AGREEMENT
+══════════════════════════════════ -->
+<div id="screen-agreement" class="screen">
+  <nav>
+    <div class="nav-brand" onclick="showScreen('dashboard')">
+      <svg viewBox="0 0 258 162" width="30"><use href="#lhm" fill="#E9E6E0"/></svg>
+      <span class="nav-wordmark">LineHaul <span>Station</span></span>
+    </div>
+    <div class="nav-right">
+      <div class="nav-links">
+        <button class="nav-link" onclick="nav(this,'dashboard')">Dashboard</button>
+        <button class="nav-link active" onclick="nav(this,'agreement')">Agreement</button>
+        <button class="nav-link" onclick="nav(this,'card')">My Card</button>
+        <button class="nav-link" onclick="nav(this,'reservations')">Reservations</button>
+      </div>
+      <div class="nav-member">OUTRIDER <strong>NO. 04211</strong></div>
+    </div>
+  </nav>
+
+  <div class="page-body">
+    <div class="eyebrow">Required · One Time</div>
+    <h1 class="page-title">Member Agreement</h1>
+
+    <div class="agreement-layout">
+      <div class="doc-scroll">
+        <div class="doc-head">
+          <h2>Outriders Club — Member Agreement</h2>
+          <div class="doc-meta">LINEHAUL STATION · EFFECTIVE 2026 · VERSION 1.0</div>
+        </div>
+
+        <div class="doc-section">
+          <h3>1. Membership Overview</h3>
+          <p>This Agreement ("Agreement") governs your membership in the LineHaul Station Outriders Club ("Outriders"), a private driver community operated by LineHaul Station LLC ("LHS"). By signing below, you agree to the terms set forth in this document.</p>
+          <p>Membership grants access to LHS terminals, member lounges, secure parking, shower suites, and the Outriders referral program ("Top Ten Truckers").</p>
+        </div>
+
+        <div class="doc-section">
+          <h3>2. Member Eligibility</h3>
+          <ul>
+            <li>Must hold a valid CDL (Class A or Class B)</li>
+            <li>Must be in good standing with your carrier or operate independently</li>
+            <li>Must complete identity verification prior to first terminal access</li>
+            <li>Must be 18 years of age or older</li>
+          </ul>
+        </div>
+
+        <div class="doc-section">
+          <h3>3. Terminal Access &amp; Conduct</h3>
+          <p>Members may access LHS terminals using their member number or digital card. Access is non-transferable. Members agree to maintain conduct befitting a professional driver community — respect for fellow members, LHS staff, and terminal property.</p>
+          <p>LHS reserves the right to suspend or revoke access for violations of terminal conduct policy.</p>
+        </div>
+
+        <div class="doc-section">
+          <h3>4. Top Ten Truckers — Referral Program</h3>
+          <p>Upon signing this agreement, you will receive a unique referral link tied to your member number. Referral payouts are issued monthly via direct deposit or account credit. Payout rates are published in the Member Portal and may be updated with 30 days notice.</p>
+          <p>Tier 1 (direct signups), Tier 2 (your referrals' referrals), and Tier 3 payouts are calculated on activated memberships only — defined as a member who has completed their first terminal check-in.</p>
+        </div>
+
+        <div class="doc-section">
+          <h3>5. Founders Program — Race to 500</h3>
+          <p>The first 500 members to activate a minimum of 10 referrals earn permanent Founder status. Founder status carries a unique permanent member number (e.g., FOUNDER NO. 001) and is never revoked, transferred, or reissued. Numbers are issued in order of qualification date and time.</p>
+        </div>
+
+        <div class="doc-section">
+          <h3>6. Privacy &amp; Data</h3>
+          <p>LHS collects your CDL number, name, contact information, and terminal usage data for the purpose of operating the Outriders program. Data is never sold to third parties. Terminal access logs are retained for 90 days for security purposes.</p>
+        </div>
+
+        <div class="doc-section">
+          <h3>7. Termination</h3>
+          <p>Either party may terminate this agreement with 30 days written notice. Upon termination, referral tracking ceases immediately. Outstanding payout balances at time of termination will be settled within 45 days.</p>
+        </div>
+
+        <div class="doc-section">
+          <h3>8. Governing Law</h3>
+          <p>This Agreement is governed by the laws of the State of Arkansas. Disputes arising from this Agreement shall be resolved through binding arbitration in West Memphis, AR.</p>
+        </div>
+      </div>
+
+      <!-- Sign panel -->
+      <div class="sign-sticky">
+        <div class="card">
+          <div class="section-label">Sign to Activate</div>
+
+          <div class="field">
+            <label>Full Legal Name</label>
+            <input type="text" placeholder="As it appears on your CDL">
+          </div>
+          <div class="field">
+            <label>CDL Number</label>
+            <input type="text" placeholder="State + License Number">
+          </div>
+          <div class="field">
+            <label>Date of Birth</label>
+            <input type="text" placeholder="MM / DD / YYYY">
+          </div>
+          <div class="field">
+            <label>Digital Signature</label>
+            <div class="sig-box" onclick="this.textContent='✓ Signed';this.style.borderColor='var(--orange)';this.style.color='var(--orange)'">Tap to sign</div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="check-row">
+            <input type="checkbox" id="c1">
+            <label for="c1">I have read and agree to the Outriders Member Agreement in full.</label>
+          </div>
+          <div class="check-row">
+            <input type="checkbox" id="c2">
+            <label for="c2">I consent to LHS collecting terminal usage data per Section 6.</label>
+          </div>
+          <div class="check-row">
+            <input type="checkbox" id="c3">
+            <label for="c3">I'd like to receive program updates by SMS.</label>
+          </div>
+
+          <button class="btn btn-primary btn-block" style="margin-top:16px"
+            onclick="showScreen('card')">
+            Sign &amp; Activate Membership
+          </button>
+          <button class="btn btn-ghost btn-block" style="margin-top:10px">
+            Download PDF
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════
+     MEMBER CARD
+══════════════════════════════════ -->
+<div id="screen-card" class="screen">
+  <nav>
+    <div class="nav-brand" onclick="showScreen('dashboard')">
+      <svg viewBox="0 0 258 162" width="30"><use href="#lhm" fill="#E9E6E0"/></svg>
+      <span class="nav-wordmark">LineHaul <span>Station</span></span>
+    </div>
+    <div class="nav-right">
+      <div class="nav-links">
+        <button class="nav-link" onclick="nav(this,'dashboard')">Dashboard</button>
+        <button class="nav-link" onclick="nav(this,'agreement')">Agreement</button>
+        <button class="nav-link active" onclick="nav(this,'card')">My Card</button>
+        <button class="nav-link" onclick="nav(this,'reservations')">Reservations</button>
+      </div>
+      <div class="nav-member">OUTRIDER <strong>NO. 04211</strong></div>
+    </div>
+  </nav>
+
+  <div class="page-body card-page" style="display:flex;flex-direction:column;align-items:center;gap:28px;padding-top:40px">
+    <div style="text-align:center">
+      <div class="eyebrow" style="text-align:center">Digital Member ID</div>
+      <h1 class="page-title">Your Card</h1>
+    </div>
+
+    <div style="display:flex;gap:32px;flex-wrap:wrap;justify-content:center">
+      <!-- FRONT -->
+      <div>
+        <div style="font-family:var(--mono);font-size:10px;letter-spacing:3px;color:var(--muted);text-align:center;margin-bottom:10px">FRONT</div>
+        <div class="id-card">
+          <div class="card-top">
+            <div class="card-tier">
+              <div class="ct">Outriders Club</div>
+              <div class="cn">OUTRIDER NO. 04211</div>
+            </div>
+            <svg viewBox="0 0 258 162" width="42"><use href="#lhm" fill="#E9E6E0"/></svg>
+          </div>
+          <div class="card-name">J. Callahan</div>
+          <div class="card-sub">HOME TERMINAL · WM-01 · WEST MEMPHIS</div>
+          <div class="card-footer">
+            <div class="terminal">
+              <span>Member Since</span>
+              <strong>June 2026</strong>
+            </div>
+            <div class="barcode" id="barcode"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BACK -->
+      <div>
+        <div style="font-family:var(--mono);font-size:10px;letter-spacing:3px;color:var(--muted);text-align:center;margin-bottom:10px">BACK</div>
+        <div class="back-card">
+          <div class="mag-stripe"></div>
+          <div class="back-body">
+            <div class="ref-block">
+              <div class="rk">Referral Code</div>
+              <div class="rv">OUT-JC-7741</div>
+            </div>
+            <div class="back-fine">
+              Non-transferable. Property of LineHaul Station LLC.<br>
+              Present for terminal access. If found, return to nearest LHS terminal.<br><br>
+              LINEHAUL STATION · OUTRIDERS CLUB · WM-01
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="card-actions">
+      <button class="btn btn-primary">Download Card (PDF)</button>
+      <button class="btn btn-ghost">Add to Apple Wallet</button>
+      <button class="btn btn-ghost">Share Referral Link</button>
+    </div>
+
+    <!-- GHL note -->
+    <p style="font-family:var(--mono);font-size:10px;letter-spacing:1px;color:var(--muted);text-align:center;max-width:400px;line-height:1.7">
+      PDF generation connects to GHL workflow → Bannerbear or PDFMonkey template populated with member fields.
+    </p>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════
+     RESERVATIONS
+══════════════════════════════════ -->
+<div id="screen-reservations" class="screen">
+  <nav>
+    <div class="nav-brand" onclick="showScreen('dashboard')">
+      <svg viewBox="0 0 258 162" width="30"><use href="#lhm" fill="#E9E6E0"/></svg>
+      <span class="nav-wordmark">LineHaul <span>Station</span></span>
+    </div>
+    <div class="nav-right">
+      <div class="nav-links">
+        <button class="nav-link" onclick="nav(this,'dashboard')">Dashboard</button>
+        <button class="nav-link" onclick="nav(this,'agreement')">Agreement</button>
+        <button class="nav-link" onclick="nav(this,'card')">My Card</button>
+        <button class="nav-link active" onclick="nav(this,'reservations')">Reservations</button>
+      </div>
+      <div class="nav-member">OUTRIDER <strong>NO. 04211</strong></div>
+    </div>
+  </nav>
+
+  <div class="page-body">
+    <div class="eyebrow">Terminal WM-01 · West Memphis</div>
+    <h1 class="page-title">Make a Reservation</h1>
+
+    <div class="res-layout">
+      <!-- Left -->
+      <div>
+        <div class="section-label">Select Service</div>
+        <div class="service-grid">
+          <button class="svc selected" onclick="selectSvc(this)">
+            <span class="si">🅿️</span>
+            <span class="st">Overnight Parking</span>
+            <span class="sd">Secure, gated, monitored</span>
+            <span class="sdur">⏱ 12 hrs</span>
+          </button>
+          <button class="svc" onclick="selectSvc(this)">
+            <span class="si">🚿</span>
+            <span class="st">Shower Suite</span>
+            <span class="sd">Private suite with towels</span>
+            <span class="sdur">⏱ 45 mins</span>
+          </button>
+          <button class="svc" onclick="selectSvc(this)">
+            <span class="si">🚛</span>
+            <span class="st">Truck Wash</span>
+            <span class="sd">Full exterior + undercarriage</span>
+            <span class="sdur">⏱ 1 hr</span>
+          </button>
+          <button class="svc" onclick="selectSvc(this)">
+            <span class="si">🔧</span>
+            <span class="st">Service Request</span>
+            <span class="sd">Minor repairs &amp; inspection</span>
+            <span class="sdur">⏱ 2 hrs</span>
+          </button>
+        </div>
+
+        <div class="card" style="margin-bottom:16px">
+          <div class="section-label">Select Date</div>
+          <div class="field" style="margin:0">
+            <input type="date" value="2026-06-18" style="max-width:240px">
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-label">Select Time — All Times CST</div>
+          <div class="time-grid">
+            <div class="ts na">06:00</div>
+            <div class="ts na">08:00</div>
+            <div class="ts" onclick="selectTime(this)">10:00</div>
+            <div class="ts" onclick="selectTime(this)">12:00</div>
+            <div class="ts sel" onclick="selectTime(this)">14:00</div>
+            <div class="ts" onclick="selectTime(this)">16:00</div>
+            <div class="ts na">18:00</div>
+            <div class="ts" onclick="selectTime(this)">20:00</div>
+            <div class="ts" onclick="selectTime(this)">22:00</div>
+            <div class="ts" onclick="selectTime(this)">00:00</div>
+            <div class="ts" onclick="selectTime(this)">02:00</div>
+            <div class="ts" onclick="selectTime(this)">04:00</div>
+          </div>
+          <p style="font-size:12px;color:var(--muted);margin-top:12px">Grayed slots are unavailable. Availability connects to GHL calendar.</p>
+        </div>
+      </div>
+
+      <!-- Right: confirmation -->
+      <div>
+        <div class="confirm-panel">
+          <div class="section-label">Summary</div>
+          <div class="data-row"><span class="dk">MEMBER</span><span class="dv">J. Callahan · 04211</span></div>
+          <div class="data-row"><span class="dk">TERMINAL</span><span class="dv orange">WM-01 · West Memphis</span></div>
+          <div class="data-row"><span class="dk">SERVICE</span><span class="dv" id="svc-name">Overnight Parking</span></div>
+          <div class="data-row"><span class="dk">DATE</span><span class="dv">Thu Jun 18, 2026</span></div>
+          <div class="data-row"><span class="dk">CHECK-IN</span><span class="dv orange" id="time-val">14:00 CST</span></div>
+          <div class="data-row"><span class="dk">DURATION</span><span class="dv" id="dur-val">12 hours</span></div>
+
+          <div class="divider"></div>
+
+          <div class="field">
+            <label>Truck / Unit #</label>
+            <input type="text" placeholder="Unit number">
+          </div>
+          <div class="field">
+            <label>Notes</label>
+            <textarea placeholder="Oversized, hazmat, etc." rows="2"></textarea>
+          </div>
+
+          <button class="btn btn-primary btn-block"
+            onclick="this.textContent='✓ Confirmed!';this.style.background='#2a7a3a';setTimeout(()=>{showScreen('dashboard')},1300)">
+            Confirm Reservation
+          </button>
+          <button class="btn btn-ghost btn-block" style="margin-top:10px">Save for Later</button>
+
+          <p style="font-family:var(--mono);font-size:10px;letter-spacing:1px;color:var(--muted);text-align:center;margin-top:14px;line-height:1.7">
+            Confirmation sent to your<br>registered number &amp; email
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- Demo nav -->
+<div class="demo-nav">
+  <button class="pill active" data-screen="login" onclick="showScreen('login')">Login</button>
+  <button class="pill" data-screen="dashboard" onclick="showScreen('dashboard')">Dashboard</button>
+  <button class="pill" data-screen="agreement" onclick="showScreen('agreement')">Agreement</button>
+  <button class="pill" data-screen="card" onclick="showScreen('card')">Card</button>
+  <button class="pill" data-screen="reservations" onclick="showScreen('reservations')">Reservations</button>
+</div>
+
+<script>
+// Barcode
+const bc = document.getElementById('barcode');
+if(bc){[28,14,28,18,10,28,14,22,28,12,28,18,10,22,28,14,10,28,22,14,28].forEach(h=>{
+  const s=document.createElement('span');s.style.height=h+'px';bc.appendChild(s);
+})}
+
+const durations = {'Overnight Parking':'12 hours','Shower Suite':'45 minutes','Truck Wash':'1 hour','Service Request':'2 hours'};
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+id).classList.add('active');
+  document.querySelectorAll('.pill').forEach(p=>p.classList.toggle('active',p.dataset.screen===id));
+  window.scrollTo(0,0);
+}
+
+function nav(el, id){
+  showScreen(id);
+  // update nav-link active states within the nav
+  el.closest('.nav-links')?.querySelectorAll('.nav-link').forEach(l=>l.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function selectSvc(el){
+  document.querySelectorAll('.svc').forEach(s=>s.classList.remove('selected'));
+  el.classList.add('selected');
+  const name = el.querySelector('.st').textContent;
+  const d = document.getElementById('svc-name');
+  const dur = document.getElementById('dur-val');
+  if(d) d.textContent = name;
+  if(dur) dur.textContent = durations[name] || '';
+}
+
+function selectTime(el){
+  if(el.classList.contains('na')) return;
+  document.querySelectorAll('.ts').forEach(t=>t.classList.remove('sel'));
+  el.classList.add('sel');
+  const tv = document.getElementById('time-val');
+  if(tv) tv.textContent = el.textContent + ' CST';
+}
+</script>
+</body>
+</html>
